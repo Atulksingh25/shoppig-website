@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fashion - Clothing Store</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            animation: fadeInDown 1s;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            animation: fadeIn 1.5s;
+        }
+
+        .category-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 50px;
+            background-color: white;
+            color: #6e8efb;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .category-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .category-btn.active {
+            background-color: #6e8efb;
+            color: white;
+        }
+
+        .products-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .product-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            animation: fadeInUp 0.5s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .product-price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #6e8efb;
+            margin-bottom: 1rem;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .add-to-cart, .buy-now {
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-to-cart {
+            background-color: #6e8efb;
+            color: white;
+            flex: 1;
+        }
+
+        .add-to-cart:hover {
+            background-color: #5a7df5;
+        }
+
+        .buy-now {
+            background-color: #4CAF50;
+            color: white;
+            flex: 1;
+            display: none;
+        }
+
+        .buy-now:hover {
+            background-color: #3e8e41;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #4CAF50;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .balloon {
+            position: fixed;
+            width: 30px;
+            height: 40px;
+            background-color: rgba(255, 0, 0, 0.7);
+            border-radius: 50%;
+            animation: floatUp 4s ease-in forwards;
+            z-index: 999;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .payment-gateway {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .payment-gateway.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .payment-container {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            animation: zoomIn 0.3s;
+        }
+
+        .payment-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .payment-header h2 {
+            color: #6e8efb;
+            margin-bottom: 0.5rem;
+        }
+
+        .payment-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .payment-form input {
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .payment-form button {
+            padding: 0.8rem;
+            background-color: #6e8efb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .payment-form button:hover {
+            background-color: #5a7df5;
+        }
+
+        .payment-processing {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #6e8efb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .payment-success {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .success-icon {
+            font-size: 3rem;
+            color: #4CAF50;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        footer {
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: auto;
+        }
+
+        @media (max-width: 768px) {
+            .products-container {
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Fashion</h1>
+        <p class="tagline">Trendy Clothes for Everyone</p>
+    </header>
+
+    <div class="category-buttons">
+        <button class="category-btn active" data-category="all">All Products</button>
+        <button class="category-btn" data-category="men">Men's</button>
+        <button class="category-btn" data-category="women">Women's</button>
+        <button class="category-btn" data-category="children">Children's</button>
+    </div>
+
+    <div class="products-container" id="productsContainer">
+        <!-- Products will be dynamically added here -->
+    </div>
+
+    <div class="toast" id="toast">Added to cart successfully!</div>
+
+    <div class="payment-gateway" id="paymentGateway">
+        <div class="payment-container">
+            <div class="payment-form" id="paymentForm">
+                <div class="payment-header">
+                    <h2>Checkout</h2>
+                    <p>Enter your payment details</p>
+                </div>
+                <input type="text" placeholder="Card Number" required>
+                <input type="text" placeholder="Expiry Date" required>
+                <input type="text" placeholder="CVV" required>
+                <input type="text" placeholder="Name on Card" required>
+                <button id="payNowBtn">Pay Now</button>
+            </div>
+            <div class="payment-processing" id="paymentProcessing">
+                <div class="spinner"></div>
+                <p>Processing your payment...</p>
+            </div>
+            <div class="payment-success" id="paymentSuccess">
+                <div class="success-icon">✓</div>
+                <h3>Payment successful!</h3>
+                <p>Thank you for shopping with us.</p>
+                <button id="closePaymentBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2023 Fashion. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Sample product data
+        const products = [
+            {
+                id: 1,
+                title: "Men's Casual Shirt",
+                price: 29.99,
+                image: "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                category: "men"
+            },
+            {
+                id: 2,
+                title: "Men's Jeans",
+                price: 49.99,
+                image: "https://images.unsplash.com/photo-1542272604-787c3835535d?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                category: "men"
+            },
+            {
+                id: 3,
+                title: "Men's Sneakers",
+                price: 59.99,
+                image: "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                category: "men"
+            },
+            {
+                id: 4,
+                title: "Women's Summer Dress",
+                price: 39.99,
+                image: "https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                category: "women"
+            },
+            {
+                id: 5,
+                title: "Women's Handbag",
+                price: 45.99,
+                image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                category: "women"
+            },
+            {
+                id: 6,
+                title: "Women's Sandals",
+                price: 34.99,
+                image: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                category: "women"
+            },
+            {
+                id: 7,
+                title: "Kids T-Shirt",
+                price: 14.99,
+                image: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                category: "children"
+            },
+            {
+                id: 8,
+                title: "Kids Jeans",
+                price: 24.99,
+                image: "https://images.unsplash.com/photo-1592155931584-901ac15763e3?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                category: "children"
+            },
+            {
+                id: 9,
+                title: "Kids Sneakers",
+                price: 29.99,
+                image: "https://images.unsplash.com/photo-1543508288-8c9e30b9d6a5?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                category: "children"
+            }
+        ];
+
+        // DOM elements
+        const productsContainer = document.getElementById('productsContainer');
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const toast = document.getElementById('toast');
+        const paymentGateway = document.getElementById('paymentGateway');
+        const paymentForm = document.getElementById('paymentForm');
+        const paymentProcessing = document.getElementById('paymentProcessing');
+        const paymentSuccess = document.getElementById('paymentSuccess');
+        const payNowBtn = document.getElementById('payNowBtn');
+        const closePaymentBtn = document.getElementById('closePaymentBtn');
+
+        // Shopping cart
+        let cart = [];
+
+        // Initialize the page
+        function init() {
+            renderProducts(products);
+            setupEventListeners();
+        }
+
+        // Render products based on category
+        function renderProducts(productsToRender) {
+            productsContainer.innerHTML = '';
+            
+            productsToRender.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.dataset.category = product.category;
+                
+                productCard.innerHTML = `
+                    <img src="${product.image}" alt="${product.title}" class="product-image">
+                    <div class="product-info">
+                        <h3 class="product-title">${product.title}</h3>
+                        <p class="product-price">$${product.price.toFixed(2)}</p>
+                        <div class="product-actions">
+                            <button class="add-to-cart" data-id="${product.id}">Add to Cart</button>
+                            <button class="buy-now" data-id="${product.id}">Buy Now</button>
+                        </div>
+                    </div>
+                `;
+                
+                productsContainer.appendChild(productCard);
+            });
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Category filter buttons
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    categoryButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    
+                    const category = button.dataset.category;
+                    filterProducts(category);
+                });
+            });
+            
+            // Add to cart and buy now buttons (delegated)
+            productsContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('add-to-cart')) {
+                    const productId = parseInt(e.target.dataset.id);
+                    addToCart(productId);
+                }
+                
+                if (e.target.classList.contains('buy-now')) {
+                    const productId = parseInt(e.target.dataset.id);
+                    buyNow(productId);
+                }
+            });
+            
+            // Payment form submission
+            payNowBtn.addEventListener('click', processPayment);
+            
+            // Close payment gateway
+            closePaymentBtn.addEventListener('click', () => {
+                paymentGateway.classList.remove('show');
+            });
+        }
+
+        // Filter products by category
+        function filterProducts(category) {
+            if (category === 'all') {
+                renderProducts(products);
+                return;
+            }
+            
+            const filteredProducts = products.filter(product => product.category === category);
+            renderProducts(filteredProducts);
+        }
+
+        // Add product to cart
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            cart.push(product);
+            
+            // Show toast message
+            showToast('Added to cart successfully!');
+            
+            // Show balloons animation
+            createBalloons(10);
+            
+            // Show buy now button for this product
+            const buyNowBtn = document.querySelector(`.buy-now[data-id="${productId}"]`);
+            if (buyNowBtn) {
+                buyNowBtn.style.display = 'block';
+            }
+        }
+
+        // Buy now function
+        function buyNow(productId) {
+            const product = products.find(p => p.id === productId);
+            
+            // Show payment gateway
+            paymentGateway.classList.add('show');
+            paymentForm.style.display = 'flex';
+            paymentProcessing.style.display = 'none';
+            paymentSuccess.style.display = 'none';
+            
+            // Show balloons animation
+            createBalloons(5);
+        }
+
+        // Process payment (simulated)
+        function processPayment(e) {
+            e.preventDefault();
+            
+            // Show processing state
+            paymentForm.style.display = 'none';
+            paymentProcessing.style.display = 'flex';
+            
+            // Simulate payment processing
+            setTimeout(() => {
+                paymentProcessing.style.display = 'none';
+                paymentSuccess.style.display = 'flex';
+                
+                // Show balloons animation
+                createBalloons(20);
+                
+                // Show toast message
+                showToast('Payment successful! Thank you for shopping.');
+            }, 3000);
+        }
+
+        // Show toast message
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Create balloons animation
+        function createBalloons(count) {
+            for (let i = 0; i < count; i++) {
+                const balloon = document.createElement('div');
+                balloon.className = 'balloon';
+                
+                // Random position
+                const left = Math.random() * 100;
+                balloon.style.left = `${left}%`;
+                
+                // Random color
+                const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+                const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                balloon.style.backgroundColor = randomColor;
+                
+                // Random size
+                const size = Math.random() * 20 + 10;
+                balloon.style.width = `${size}px`;
+                balloon.style.height = `${size * 1.3}px`;
+                
+                document.body.appendChild(balloon);
+                
+                // Remove balloon after animation
+                setTimeout(() => {
+                    balloon.remove();
+                }, 4000);
+            }
+        }
+
+        // Initialize the app
+        init();
+    </script>
+</body>
+</html>
